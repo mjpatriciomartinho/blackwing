@@ -1,0 +1,5 @@
+#!/bin/bash
+# copy files to the QNX target: tscp LOCAL... REMOTE_DIR
+dest="${@: -1}"; set -- "${@:1:$#-1}"
+exec scp -O -i "${BW_SSH_KEY:-$HOME/.blackwing/ssh/id_ed25519}" -P "${QNX_PORT:-2222}" -o StrictHostKeyChecking=no \
+  -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o BatchMode=yes "$@" "root@127.0.0.1:$dest"

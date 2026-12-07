@@ -1,0 +1,11 @@
+# private notes (Spanish), never in the public repo
+_notes/
+# scratch and local
+build/
+previews/
+.venv
+__pycache__/
+*.pyc
+.DS_Store
+video/out/
+video/work/

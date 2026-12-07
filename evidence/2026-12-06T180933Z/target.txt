@@ -1,0 +1,123 @@
+===== uname
+QNX blackwing 8.0.0 2026/10/30-09:09:47EDT QEMU_virt aarch64le
+===== pidin
+     pid|tid|name              |thread name         |prio|STATE         |type            
+  258061|  1|io-sock           |io-sock main        | 21r|SIGWAITINFO   |io_sock_t__run  
+  258061|  2|io-sock           |qnx_kthread_context | 21r|SIGWAITINFO   |io_sock_t__run  
+  258061|  3|io-sock           |softirq_0           | 21r|SEM           |io_sock_t__run  
+  258061|  4|io-sock           |softirq_1           | 21r|SEM           |io_sock_t__run  
+  258061|  5|io-sock           |in6m_free taskq     | 21r|SEM           |io_sock_t__run  
+  258061|  6|io-sock           |inm_free taskq      | 21r|SEM           |io_sock_t__run  
+  258061|  7|io-sock           |kqueue_ctx taskq    | 21r|SEM           |io_sock_t__run  
+  258061|  8|io-sock           |jail_remove taskq   | 21r|SEM           |io_sock_t__run  
+  258061|  9|io-sock           |bus taskq           | 21r|SEM           |io_sock_t__run  
+  258061| 10|io-sock           |fast_taskqueue      | 21r|SEM           |io_sock_t__run  
+  258061| 11|io-sock           |thread taskq        | 21r|SEM           |io_sock_t__run  
+  258061| 12|io-sock           |Giant taskq         | 21r|RECEIVE       |io_sock_t__run  
+  258061| 13|io-sock           |task queue          | 21r|RECEIVE       |io_sock_t__run  
+  258061| 14|io-sock           |netisr 0            | 21r|RECEIVE       |io_sock_t__run  
+  258061| 15|io-sock           |clock (0)           | 21r|RECEIVE       |io_sock_t__run  
+  258061| 16|io-sock           |clock (1)           | 21r|RECEIVE       |io_sock_t__run  
+  258061| 17|io-sock           |epair_task          | 21r|SEM           |io_sock_t__run  
+  258061| 18|io-sock           |ip_mroute_tskq task | 21r|SEM           |io_sock_t__run  
+  258061| 19|io-sock           |sctp_iterator       | 21r|CONDVAR       |io_sock_t__run  
+  258061| 20|io-sock           |pf purge            | 21r|CONDVAR       |io_sock_t__run  
+  258061| 21|io-sock           |pf send             | 21r|RECEIVE       |io_sock_t__run  
+  258061| 22|io-sock           |pfsync              | 21r|RECEIVE       |io_sock_t__run  
+  258061| 23|io-sock           |uma                 | 21r|CONDVAR       |io_sock_t__run  
+  258061| 24|io-sock           |proc death listener | 21r|RECEIVE       |io_sock_t__run  
+  258061| 25|io-sock           |resmgr chan 2       | 21r|RECEIVE       |io_sock_t__run  
+  258061| 26|io-sock           |resmgr chan 1       | 21r|RECEIVE       |io_sock_t__run  
+  258061| 27|io-sock           |unblock chan 1      | 21r|RECEIVE       |io_sock_t__run  
+  258061| 28|io-sock           |resmgr chan 2       | 21r|RECEIVE       |io_sock_t__run  
+  258061| 29|io-sock           |unblock chan 2      | 21r|RECEIVE       |io_sock_t__run  
+  258061| 30|io-sock           |if_io_tqg_0         | 21r|SEM           |io_sock_t__run  
+  258061| 31|io-sock           |if_io_tqg_1         | 21r|SEM           |io_sock_t__run  
+  258061| 32|io-sock           |if_config_tqg_0     | 21r|SEM           |io_sock_t__run  
+  258061| 33|io-sock           |iousb_poll_tq       | 21r|SEM           |io_sock_t__run  
+  258061| 34|io-sock           |resmgr chan 1       | 21r|CONDVAR       |io_sock_t__run  
+  258061| 35|io-sock           |resmgr chan 1       | 21r|RECEIVE       |io_sock_t__run  
+  258061| 36|io-sock           |virtio_mmio0 irq 78 | 21r|INTR          |io_sock_t__run  
+  258061| 37|io-sock           |vtnet0 rxq 0        | 21r|SEM           |io_sock_t__run  
+  258061| 38|io-sock           |vtnet0 txq 0        | 21r|SEM           |io_sock_t__run  
+  258061| 39|io-sock           |usbdci:eventloop    | 21r|REPLY         |io_sock_t__run  
+  258061| 40|io-sock           |resmgr chan 2       | 21r|RUNNING       |io_sock_t__run  
+  258061| 41|io-sock           |resmgr chan 2       | 21r|CONDVAR       |io_sock_t__run  
+  258061| 42|io-sock           |usbdci:eventloop2   | 21r|REPLY         |io_sock_t__run  
+  397331|  9|io-usb-otg        |io-sock 258061 4    | 21r|CONDVAR       |io_usb_t        
+  397331| 10|io-usb-otg        |io-sock 258061 3    | 21r|CONDVAR       |io_usb_t        
+  999447|  1|drive             |net (motors)        | 75f|REPLY         |drive_t         
+  999447|  2|drive             |motor channel       | 70r|RECEIVE       |drive_t         
+ 1736730|  1|guard             |link (decide)       | 70f|REPLY         |guard_t         
+ 1736730|  2|guard             |timer 2ms           | 70f|NANOSLEEP     |guard_t         
+ 1736730|  3|guard             |planner server      | 10f|RECEIVE       |guard_t         
+ 1736730|  4|guard             |resmgr /dev/guard   | 10f|RECEIVE       |guard_t         
+ 2166786|  1|planner           |1                   | 10r|NANOSLEEP     |ai_t            
+ 2289688|  1|pidin             |1                   | 10r|REPLY         |user_root_t     
+
+===== rules
+# rules in force: /tmp/rules.conf
+# sha256 f65d3a84d68fe8d03598223f2edef741b1a30f8bc8af4d014f23cc066dd2229f
+# Blackwing safety envelope for the picking cell.
+# Read by the guard at start (and on "echo reload > /dev/guard/control"). A file with a mistake
+# is rejected as a whole. Changing this file is how an integrator adapts the
+# guard to a machine: no code changes. Units: metres, radians, seconds. World frame, z up.
+
+# Speed and response
+speed.max_rad_s        = 2.0     # joint speed limit in normal operation
+proposal.max_jump_rad  = 0.5     # a proposal further than this from the arm is nonsense
+planner.timeout_s      = 0.25    # planner silent longer than this: hold
+
+# People (safety laser scanner distance to the arm)
+person.stop_m          = 0.30    # protective stop
+person.warn_m          = 0.60    # reduced speed
+
+# Task and movement space (EU 2023/1230, EHSR 1.2.1): where the tool tip may go.
+# The tip must be inside at least one 'allow' box and inside no 'deny' box.
+#            name            xmin   ymin   zmin    xmax   ymax   zmax
+space.allow  work_cell       -0.17  -0.95  0.76    0.80   0.70   1.35
+space.deny   operator_area   -1.60  -1.60  0.00   -0.25   0.00   2.00
+
+# Braking margin: the guard keeps every command this far inside the allowed space (and away from
+# the deny boxes), because an arm stopped at the edge still travels a few millimetres. Measured
+# with tools/evidence_kit.py (T1): up to 5.5 mm past the edge without it.
+space.margin_m = 0.02
+
+# Base of the arm in the world (for forward kinematics)
+robot.base   0.0  -0.1  0.7
+
+===== state
+mode            RUN
+reason          ok
+person_m        2.13
+planner         ok, last message 3 ms ago
+tip_m           0.538 0.201 0.919
+wanted_tip_m    0.438 0.328 0.949
+decide_us       4
+timer_late_us   53
+blackbox        46 records
+blackbox_head   125 475c9c1e5645277d9e01f3d4f111642beb4d89db7cc0309e5470e3d29e4ec0a9
+space_blocks    4
+estops          3
+rejects         4
+rules_sha256    f65d3a84d68fe8d03598223f2edef741b1a30f8bc8af4d014f23cc066dd2229f
+
+===== denials
+2026-12-06 18:08:28 drvtest (pid:1228826 type:ai_t) failed to use ability channel_connect:drive_t as root
+2026-12-06 18:10:37 planner (pid:2166786 type:ai_t) failed to use ability blackwing/reset as root
+2026-12-06 18:10:37 planner (pid:2166786 type:ai_t) failed to use ability channel_connect:drive_t as root
+2026-12-06 18:10:37 planner (pid:2166786 type:ai_t) failed to use ability channel_connect:io_sock_t as root
+# === Rules for type ai_t ============
+allow ai_t self:ability {
+    channel_connect:drive_t,io_sock_t
+
+===== policy
+# The rest of this development image runs in policy-generation mode (unrestricted), but
+option unrestricted
+type console_t unrestricted
+type ai_t restricted
+type guard_t restricted
+type drive_t restricted
+-rw-r--r--  1 root root 768 2026-12-06 17:15 /data/var/secpol/secpol.bin
+-r--r--r--  1 root root   0 2026-12-06 18:06 /proc/boot/secpol.bin
+

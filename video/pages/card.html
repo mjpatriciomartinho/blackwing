@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Blackwing card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0c0f; color: #e8ecf1; font-family: "Archivo", sans-serif; overflow: hidden; }
+  .wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(ellipse at 50% 42%, #16202a 0%, #0a0c0f 62%); }
+  .mark { width: 120px; height: 120px; fill: #e8ecf1; opacity: 0; animation: in 1s .1s ease-out forwards; }
+  .name { font-size: 104px; font-weight: 800; font-stretch: 125%; letter-spacing: .14em; margin: 18px 0 8px; opacity: 0; animation: in 1s .35s ease-out forwards; }
+  .tag { font-size: 38px; font-weight: 500; color: #e8ecf1; opacity: 0; animation: in 1s .9s ease-out forwards; }
+  .tag b { color: #b8f35b; font-weight: 700; }
+  .sub { margin-top: 26px; font-family: "JetBrains Mono", monospace; font-size: 20px; color: #8a94a3; opacity: 0; animation: in 1s 1.5s ease-out forwards; }
+  .small { position: absolute; bottom: 44px; left: 0; right: 0; font-size: 17px; color: #566070; opacity: 0; animation: in 1s 2s ease-out forwards; }
+  .line { width: 0; height: 2px; background: #5ee7ff; margin: 30px auto 0; animation: grow 1.6s 1.1s ease-out forwards; }
+  @keyframes in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes grow { to { width: 420px; } }
+  body.out .wrap { animation: out .6s ease-in forwards; }
+  @keyframes out { to { opacity: 0; } }
+</style></head>
+<body><div class="wrap" id="w"></div>
+<script>
+const end = new URLSearchParams(location.search).get('mode') === 'end';
+document.getElementById('w').innerHTML = `
+  <svg viewBox="0 0 32 32" class="mark"><path d="M2 20 L16 8 L30 20 L22 17 L16 24 L10 17 Z"/></svg>
+  <div class="name">BLACKWING</div>
+  <div class="tag">The AI proposes. The guard decides. <b>QNX enforces it.</b></div>
+  <div class="line"></div>
+  <div class="sub">${end ? 'Technical measures and evidence for AI in machines &middot; built on QNX 8.0'
+                         : 'A safety layer for AI-driven machines &middot; QNX 8.0'}</div>
+  ${end ? '<div class="small">Not a certificate. Simulated arm, real QNX decisions. MIT licence. Not affiliated with BlackBerry or QNX.</div>' : ''}`;
+</script></body></html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Blackwing: how it works</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0c0f; color: #e8ecf1; font-family: "Archivo", sans-serif; overflow: hidden; }
+  .stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #141b22 0%, #0a0c0f 66%); }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .in { opacity: 0; transform: translateY(14px); transition: opacity .7s ease-out, transform .7s ease-out; }
+  .in.on { opacity: 1; transform: none; }
+  .head { position: absolute; top: 70px; left: 0; right: 0; text-align: center; }
+  .head .k { font-size: 21px; letter-spacing: .18em; color: #8a94a3; text-transform: uppercase; }
+  .head h1 { font-size: 52px; margin: 12px 0 0; font-weight: 800; }
+  .os { position: absolute; left: 130px; right: 130px; top: 290px; height: 520px; border: 1px dashed #2d3540; border-radius: 22px; }
+  .os .lbl { position: absolute; left: 24px; top: -14px; background: #0f1419; padding: 0 12px; font-size: 18px; color: #8a94a3; }
+  .box { position: absolute; top: 380px; width: 420px; height: 290px; border-radius: 18px; background: #12171d; border: 2px solid #2a313b;
+    padding: 26px 30px; box-sizing: border-box; }
+  .box .role { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; }
+  .box .nm { font-size: 40px; font-weight: 750; margin-top: 6px; }
+  .box .pr { margin-top: 22px; font-size: 21px; color: #aab4c0; line-height: 1.7; }
+  .box .pr b { color: #e8ecf1; }
+  .chip { display: inline-block; padding: 1px 10px; border-radius: 6px; font-size: 18px; border: 1px solid; }
+  #ai { left: 180px; border-color: #5ee7ff55; } #ai .role, #ai .chip { color: #5ee7ff; border-color: #5ee7ff66; }
+  #guard { left: 750px; border-color: #3ddc8466; } #guard .role, #guard .chip { color: #3ddc84; border-color: #3ddc8466; }
+  #drive { left: 1320px; border-color: #e8ecf155; } #drive .role, #drive .chip { color: #e8ecf1; border-color: #e8ecf166; }
+  .arrow { position: absolute; top: 500px; height: 4px; background: #e8ecf1; width: 150px; transform-origin: left; transform: scaleX(0); transition: transform .7s ease-out; }
+  .arrow.on { transform: scaleX(1); }
+  .arrow::after { content: ""; position: absolute; right: -2px; top: -9px; border-left: 18px solid #e8ecf1; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  .arrow .t { position: absolute; left: 0; right: 0; top: -40px; text-align: center; font-size: 18px; color: #8a94a3; }
+  #a1 { left: 600px; } #a2 { left: 1170px; }
+  /* the AI's blocked path straight to the motors */
+  #block { position: absolute; left: 390px; top: 690px; width: 1140px; height: 80px; border: 3px dashed #ff6b61; border-top: none;
+    border-radius: 0 0 26px 26px; opacity: 0; transition: opacity .7s; }
+  #block.on { opacity: 1; }
+  #block .x { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); background: #0f1419; padding: 0 16px;
+    font-size: 24px; color: #ff6b61; font-weight: 700; white-space: nowrap; }
+  .tagline { position: absolute; bottom: 70px; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 600; }
+  .tagline b { color: #b8f35b; }
+</style></head>
+<body><div class="stage">
+  <div class="head in" data-at="0.2"><div class="k mono">How Blackwing works</div><h1>Three QNX processes</h1></div>
+  <div class="os in" data-at="0.2"><div class="lbl mono">QNX 8.0 &middot; one CPU budget, many priorities</div></div>
+  <div class="box in" id="ai" data-at="1.6"><div class="role mono">proposes</div><div class="nm">AI planner</div>
+    <div class="pr mono">priority <b>10</b> (low)<br><span class="chip">ai_t</span><br>can be fooled, hang, crash</div></div>
+  <div class="arrow" id="a1" data-at="7.0"><div class="t mono">MsgSend</div></div>
+  <div class="box in" id="guard" data-at="6.6"><div class="role mono">decides</div><div class="nm">Safety guard</div>
+    <div class="pr mono">SCHED_FIFO <b>70</b><br><span class="chip">guard_t</span><br>fixed rules, &micro;s per decision</div></div>
+  <div class="arrow" id="a2" data-at="14.3"><div class="t mono">MsgSend</div></div>
+  <div class="box in" id="drive" data-at="14.0"><div class="role mono">moves</div><div class="nm">Motor driver</div>
+    <div class="pr mono">SCHED_FIFO <b>75</b><br><span class="chip">drive_t</span><br>brakes if the guard is silent</div></div>
+  <div id="block" data-at="17.0"><div class="x mono">&#x2715; AI &rarr; motors: denied by the QNX security policy</div></div>
+  <div class="tagline in" data-at="19.5">The AI proposes. The guard decides. <b>QNX enforces it.</b></div>
+</div>
+<script>
+// times in seconds from window.__start(), matched to the narration in make_video.py (segment "arch")
+window.__start = () => document.querySelectorAll('[data-at]').forEach((el) => setTimeout(() => el.classList.add('on'), +el.dataset.at * 1000));
+if (!navigator.webdriver) window.__start();
+</script></body></html>

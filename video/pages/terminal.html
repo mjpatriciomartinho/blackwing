@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>QNX target</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0c0f; color: #e8ecf1; font-family: "Archivo", sans-serif; overflow: hidden; }
+  .stage { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #141b22 0%, #0a0c0f 65%); }
+  .head { width: 1500px; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .head h1 { font-size: 30px; margin: 0; font-weight: 700; }
+  .head h1 span { color: #b8f35b; }
+  .head .note { font-family: "JetBrains Mono", monospace; font-size: 15px; color: #566070; }
+  .term { width: 1500px; height: 800px; background: #0f1318; border: 1px solid #242a33; border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55); overflow: hidden; display: flex; flex-direction: column; }
+  .bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #171b21; border-bottom: 1px solid #242a33; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #3a414c; display: inline-block; }
+  .bar .t { margin-left: 14px; font-family: "JetBrains Mono", monospace; font-size: 14px; color: #8a94a3; }
+  #out { flex: 1; padding: 20px 26px; font: 19px/1.5 "JetBrains Mono", monospace; white-space: pre; overflow: hidden;
+    }
+  .p { color: #5ee7ff; } .c { color: #e8ecf1; } .o { color: #aab4c0; } .hl { color: #ffb020; } .bad { color: #ff6b61; } .good { color: #3ddc84; }
+  .cur { display: inline-block; width: 11px; height: 22px; background: #e8ecf1; vertical-align: -4px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style></head>
+<body><div class="stage">
+  <div class="head"><h1>The real target: <span>QNX 8.0</span></h1><div class="note" id="note"></div></div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span class="t" id="title">ssh root@blackwing</span></div><div id="out"></div></div>
+</div>
+<script>
+// terminal.json: [{at: seconds, cmd: "...", out: "..."}], output captured from the target just before recording
+const out = document.getElementById('out');
+let lines = [];
+function render(cursorLine) {
+  out.innerHTML = lines.slice(-23).join('\n') + (lines.length ? '\n' : '') + (cursorLine ?? '');
+}
+function color(text) {
+  return text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+    .replace(/failed to use ability/g, '<span class="bad">failed to use ability</span>')
+    .replace(/\b(ai_t|guard_t|drive_t)\b/g, '<span class="hl">$1</span>')
+    .replace(/^(mode\s+)(\w+)/gm, '$1<span class="good">$2</span>');
+}
+const PROMPT = '<span class="p"># </span>';
+async function run(steps) {
+  const t0 = performance.now();
+  render(PROMPT + '<span class="cur"></span>');
+  for (const s of steps) {
+    while ((performance.now() - t0) / 1000 < s.at) await new Promise((r) => setTimeout(r, 20));
+    let typed = '';
+    for (const ch of s.cmd) {
+      typed += ch;
+      render(PROMPT + '<span class="c">' + typed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span><span class="cur"></span>');
+      await new Promise((r) => setTimeout(r, 12));
+    }
+    await new Promise((r) => setTimeout(r, 120));
+    lines.push(PROMPT + '<span class="c">' + s.cmd.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</span>');
+    for (const l of s.out.replace(/\n$/, '').split('\n')) if (l.length || s.out.length) lines.push('<span class="o">' + color(l) + '</span>');
+    if (s.out.length) lines.push('');
+    render(PROMPT + '<span class="cur"></span>');
+  }
+}
+fetch('terminal.json').then((r) => r.json()).then((d) => {
+  document.getElementById('title').textContent = d.title;
+  document.getElementById('note').textContent = d.note;
+  window.__start = () => run(d.steps);
+});
+</script></body></html>

@@ -1,0 +1,4 @@
+#!/bin/bash
+# ssh into the QNX target (QNX_PORT, default 2222; key BW_SSH_KEY, default ~/.blackwing/ssh/id_ed25519).
+exec ssh -i "${BW_SSH_KEY:-$HOME/.blackwing/ssh/id_ed25519}" -p "${QNX_PORT:-2222}" -o StrictHostKeyChecking=no \
+  -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o BatchMode=yes root@127.0.0.1 "$@"

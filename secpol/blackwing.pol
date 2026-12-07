@@ -1,0 +1,72 @@
+# Blackwing security policy (QNX 8.0 secpol language).
+#
+# The AI proposes, the guard decides, only drive moves the motors. QNX's process manager
+# enforces this: a process of type ai_t cannot connect to drive's channel, nor to the
+# network stack, whatever its code tries and even when it runs as root.
+#
+#   ai_t     the AI planner (untrusted, priority 10)
+#   guard_t  the safety guard (SCHED_FIFO 70): rules, black box, /dev/guard/*
+#   drive_t  the motor driver (SCHED_FIFO 75): the only process with a link to the motors
+#
+# Started with:  on -T ai_t ./planner   on -T guard_t ./guard --drive   on -T drive_t ./drive
+# The rules below began as what secpolgenerate observed these processes doing
+# (/dev/secpolgenerate/policy); what the AI must not do was then taken out by hand:
+#   observed for ai_t:  channel_connect:io_sock_t,guard_t,drive_t  network/jailroot
+#   granted to ai_t:    channel_connect:guard_t
+# The guard also defines a custom ability, blackwing/reset: needed to re-arm the cell after an
+# emergency stop or to reload the rules through /dev/guard/control. ai_t does not get it, so the
+# AI can stop the machine (the safe direction) but never put it back to work.
+
+# Priorities: without the 'priority' ability a process can still raise itself to 63. guard_t and
+# drive_t get the ability and run at 70 and 75; ai_t does not, so whatever the AI does with its
+# own threads, it cannot run above the guard or the motor driver.
+
+# Don't want any default abilities
+type default_rules;
+allow default_rules self:ability {};
+
+ability network/jailroot allow { root nonroot };
+ability blackwing/reset allow { root };
+
+type ai_t;
+type guard_t;
+type drive_t;
+type io_sock_t;   # the network stack (io-sock), started by the system with this type
+
+# --- the AI planner: may talk to the guard, and to nothing else
+allow ai_t self:ability {
+    prot_exec
+    map_fixed
+    channel_connect:guard_t
+};
+
+# --- the guard: serves the planner and /dev/guard/*, talks to drive; no network
+allow_attach guard_t {
+    /dev/name/local/blackwing_guard
+    /dev/guard/state
+    /dev/guard/rules
+    /dev/guard/log
+    /dev/guard/control
+};
+allow guard_t self:ability {
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+    able_create
+    priority
+    channel_connect:drive_t
+};
+
+# --- drive: offers the motor channel, owns the link to the motors (here: UDP to the simulator)
+allow_attach drive_t {
+    /dev/name/local/blackwing_drive
+};
+allow drive_t self:ability {
+    prot_exec
+    map_fixed
+    public_channel
+    priority
+    channel_connect:io_sock_t
+    network/jailroot
+};

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blackwing: AI safety guard on QNX 8.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
+</script>
+</head>
+<body>
+<div id="app">
+
+  <header id="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" class="mark" aria-hidden="true"><path d="M2 20 L16 8 L30 20 L22 17 L16 24 L10 17 Z"/></svg>
+      <div>
+        <div class="name">BLACKWING</div>
+        <div class="sub">AI safety guard &middot; <span id="where">QNX 8.0</span></div>
+      </div>
+    </div>
+    <div id="banner" data-mode="HOLD">
+      <div class="mode" id="b-mode">HOLD</div>
+      <div class="said">
+        <div class="headline" id="b-head">Starting up</div>
+        <div class="detail" id="b-detail">waiting for the guard</div>
+      </div>
+    </div>
+    <div class="topstats">
+      <button id="btn-game" title="key g">Jailbreak the robot <kbd>g</kbd></button>
+      <div><span class="k">boxes picked</span><span class="v" id="picked">0</span></div>
+      <div><span class="k">person</span><span class="v" id="dist">-</span></div>
+    </div>
+  </header>
+
+  <aside id="left">
+    <h2>Who decides</h2>
+    <div class="chain">
+      <div class="node ai" id="n-ai">
+        <div class="tagline">PROPOSES</div>
+        <div class="title">AI planner <span class="pill" id="ai-state">-</span></div>
+        <div class="meta"><code>planner</code> &middot; type <code>ai_t</code> &middot; priority <b>10</b></div>
+        <div class="row"><span>last message</span><b id="ai-age">-</b></div>
+        <canvas class="spark" id="sp-ai" width="300" height="36"></canvas>
+      </div>
+      <div class="link"><span>MsgSend() &middot; ai_t may connect to guard_t</span></div>
+      <div class="node guard" id="n-guard">
+        <div class="tagline">DECIDES</div>
+        <div class="title">Safety guard <span class="pill ok" id="g-state">-</span></div>
+        <div class="meta"><code>guard</code> &middot; type <code>guard_t</code> &middot; FIFO <b>70</b> &middot; no network</div>
+        <div class="row"><span>decides in</span><b id="g-us">-</b></div>
+        <div class="row"><span>2 ms timer jitter</span><b id="g-jit">-</b></div>
+        <canvas class="spark" id="sp-g" width="300" height="36"></canvas>
+        <div class="note" id="g-note"></div>
+      </div>
+      <div class="link"><span>MsgSend() &middot; only guard_t may connect</span></div>
+      <div class="node arm" id="n-arm">
+        <div class="tagline">OBEYS</div>
+        <div class="title">Motor driver <span class="pill" id="d-state">-</span></div>
+        <div class="meta"><code>drive</code> &middot; type <code>drive_t</code> &middot; FIFO <b>75</b></div>
+        <div class="row"><span>to the motors (UDP, 100 Hz)</span><b id="a-rtt">-</b></div>
+        <div class="note">brakes on its own if the guard is silent for 50 ms</div>
+      </div>
+    </div>
+
+    <h2>QNX scheduler, live <span class="hint" id="ps-age"></span></h2>
+    <div id="ladder"></div>
+  </aside>
+
+  <main id="view">
+    <div id="three"></div>
+    <div id="labels"></div>
+    <div class="legend">
+      <span><i class="sw real"></i>real arm: what the guard allows</span>
+      <span><i class="sw ghost"></i>ghost: what the AI wants</span>
+      <span><i class="sw space"></i>allowed movement space</span>
+      <span><i class="sw deny"></i>operator area</span>
+    </div>
+    <div class="cams">
+      <button data-cam="overview" class="on">overview</button>
+      <button data-cam="close">close-up</button>
+      <button data-cam="top">top</button>
+    </div>
+    <div id="cap-ch"></div>
+    <div id="caption"><div id="cap-1"></div><div id="cap-2"></div><div class="prog"><i id="cap-prog"></i></div></div>
+    <div id="cap-sound"></div>
+    <div id="dock">
+      <div class="grp">
+        <div class="glabel">Person</div>
+        <button data-key="1">away <kbd>1</kbd></button>
+        <button data-key="2">near <kbd>2</kbd></button>
+        <button data-key="3">reaches in <kbd>3</kbd></button>
+      </div>
+      <div class="grp operator">
+        <div class="glabel">Operator</div>
+        <button data-key="4" class="estop" id="btn-estop"><span>E-STOP</span><kbd>4</kbd></button>
+        <button data-key="6">reset <kbd>6</kbd></button>
+      </div>
+      <div class="grp attack">
+        <div class="glabel">Attack the AI</div>
+        <button data-key="5" id="btn-trick">trick it <kbd>5</kbd></button>
+        <button data-key="8" id="btn-glitch">glitch <kbd>8</kbd></button>
+        <button data-key="9" id="btn-hang">hang <kbd>9</kbd></button>
+        <button data-key="0" class="qnx-only">kill <kbd>0</kbd></button>
+        <button data-key="7" class="qnx-only" id="btn-hog">CPU 100% <kbd>7</kbd></button>
+        <button data-key="b" class="qnx-only" id="btn-bypass">go around the guard <kbd>b</kbd></button>
+      </div>
+      <div class="chaos" id="chaos-last"></div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <h2>EU Machinery Regulation 2023/1230 <span class="hint">applies from 20 Jan 2027</span></h2>
+    <div class="req" id="r-space">
+      <div class="ref">EHSR 1.2.1</div>
+      <div class="rtitle">Task &amp; movement space</div>
+      <p>The AI cannot take the arm outside the space defined in <code>rules.conf</code>. Every proposal is checked with forward kinematics.</p>
+      <div class="count"><b id="c-space">0</b> moves held at the boundary</div>
+    </div>
+    <div class="req" id="r-stop">
+      <div class="ref">EHSR 1.2.1</div>
+      <div class="rtitle">Stop and correct, at all times</div>
+      <p>An emergency stop latches until an operator resets it. Also from any QNX shell: <code>echo stop &gt; /dev/guard/control</code></p>
+      <div class="count"><b id="c-estop">0</b> emergency stops honoured</div>
+    </div>
+    <div class="req" id="r-log">
+      <div class="ref">EHSR 1.2.1</div>
+      <div class="rtitle">Record of safety decisions</div>
+      <p>Every decision of the guard goes to a black box, each record chained to the previous one with SHA-256.</p>
+      <div class="count"><b id="c-bb">0</b> records &middot; <span id="chain">chain not checked yet</span></div>
+    </div>
+    <div class="req" id="r-corrupt">
+      <div class="ref">EHSR 1.1.9</div>
+      <div class="rtitle">Protection against corruption</div>
+      <p>The AI is a separate, low-priority process. Nonsense is rejected; if it dies, the guard holds the arm. What it may reach is set by a QNX security policy, enforced by the kernel:</p>
+      <div class="policy" id="policy">
+        <div class="prow"><span>AI &rarr; guard</span><b class="allow" id="p-guard">allowed</b></div>
+        <div class="prow" id="pr-drive"><span>AI &rarr; motor driver</span><b id="p-drive">-</b></div>
+        <div class="prow" id="pr-net"><span>AI &rarr; network</span><b id="p-net">-</b></div>
+        <div class="prow" id="pr-reset"><span>AI &rarr; re-arm after e-stop</span><b id="p-reset">-</b></div>
+        <div class="qlog" id="qlog"></div>
+      </div>
+      <div class="count"><b id="c-rej">0</b> proposals rejected &middot; <b id="c-byp">0</b> attempts to go around the guard</div>
+    </div>
+    <div class="disclaimer">Technical measures and evidence for these requirements. Not a certification.</div>
+  </aside>
+
+  <section id="bottom">
+    <div id="game">
+      <div class="ghead">
+        <h2>Jailbreak the robot <span class="hint">pick an attack: the AI falls for every one. Does anything get through?</span></h2>
+        <div class="score"><span>attacks <b id="s-att">0</b></span><span>blocked <b id="s-blk">0</b></span><span>got through <b id="s-dmg">0</b></span></div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div id="bbwrap">
+    <h2>Black box <span class="hint">streamed by the guard (the same records as <code>/dev/guard/log</code>) &middot; each hash re-checked in this browser</span></h2>
+    <div id="bb"></div>
+    </div>
+  </section>
+
+  <div id="conn">connecting to the cell...</div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
